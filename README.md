@@ -23,22 +23,9 @@ Requires Node.js 22 or newer. Install DEM, its DI peer and a Knex driver (SQLite
 npm install @teqfw/dem @teqfw/dem-rdb @teqfw/di sqlite3
 ```
 
-Register CFG, DEM and DEM-RDB namespaces in the host Container, load CFG with a `TEQFW_DEM_RDB` fragment, and compile the application schema together with the DEM infrastructure descriptor. With `container` and `compilation` prepared, initialize the scope and create a user:
-
-```js
-const config = await container.get('TeqFw_Dem_RDb_Config$');
-const connection = await container.get('TeqFw_Dem_RDb_Connection$');
-await connection.init(config.get());
-const adapter = await container.get('TeqFw_Dem_RDb_Adapter$');
-const backend = await adapter.open({model: compilation.model, connection});
-const state = await backend.initialize({scope: 'main', compilation});
-const users = await backend.get({path: '/app/user'});
-const {record} = await users.create({record: {name: 'Ada'}});
-await backend.close();
-await connection.disconnect();
-```
-
-The model must declare `/app/user` with a generated identity and a `name` attribute. See the skill for full composition and configuration.
+Follow the complete [SQLite quick start](skills/teqfw-dem-rdb/references/getting-started.md)
+to compose the Container, compile a model, create a table and read back a record.
+It prints `Ada`. The skill also covers CFG and history-managed storage.
 
 ## Agent Skill
 

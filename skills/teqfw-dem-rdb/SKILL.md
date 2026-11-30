@@ -5,19 +5,17 @@ description: Integrate the TeqFW DEM relational adapter into a host application.
 
 # DEM relational adapter
 
-Read [integration and capabilities](references/integration.md) for APIs, examples and engine capability bounds. The host composes application descriptors with the selected `@teqfw/dem` infrastructure descriptor, compiles one Effective DEM for each storage scope, loads CFG and registers the CFG, DEM and DEM-RDB namespace roots. DEM-RDB Config reads default and named Knex options from the shared CFG snapshot. Initialize a DI-managed Connection with `connection.init(config.get(name))`; DEM-RDB exclusively creates and destroys the Knex client.
+For a complete SQLite host, see [getting started](references/getting-started.md). Read [integration and capabilities](references/integration.md) for APIs, examples and engine capability bounds. The host composes application descriptors with the selected `@teqfw/dem` infrastructure descriptor, compiles one Effective DEM for each storage scope, loads CFG and registers the CFG, DEM and DEM-RDB namespace roots. DEM-RDB Config reads default and named Knex options from the shared CFG snapshot. Initialize a DI-managed Connection with `connection.init(config.get(name))`; DEM-RDB exclusively creates and destroys the Knex client.
 
 Open the adapter with `{model: compilation.model, connection}`. Call `initialize({scope, compilation})` for first setup and reopening. It creates ordinary tables and confirmed DEM history for an empty database, reuses a matching confirmed scope, and rejects an incompatible or incomplete layout without migrating it. For explicit table creation without history, call `createSchema()`; existing tables cause a visible conflict.
 
 The adapter uses one relational projection: table names join DEM path segments with `_`, and SQL columns use the declared attribute names. It adds no private row metadata and does not hash physical identifiers. Overlong or colliding identifiers fail explicitly. Extension types and values the selected engine cannot represent faithfully are unsupported.
 
-Core vectors use JSON-serialized text by default. A host can opt individual dense
-float vector attributes into PostgreSQL `vector(N)` through `nativeVectors` in
-`adapter.open` or the Provider's host Configuration, for example
-`{'/app/item': {embedding: true}}`. Provision the PostgreSQL `vector` extension
-before opening. Native storage accepts only normalized components exactly
-representable as finite float32 values. Use compatible selections for a shared
-scope; the host manages any representation or data migration. See [integration and capabilities](references/integration.md) for setup and limitations.
+The `teqfw.dem_rdb.vector` extension is registered before compilation and bound
+through the model Runtime. SQLite stores JSON text; PostgreSQL uses pgvector
+with float32 conversion and potential precision loss. MariaDB does not support
+this extension. `nativeVectors` is not an adapter option. See
+[integration and capabilities](references/integration.md) for requirements.
 
 Declare relation actions in the Format 2 DEM relation with `onDelete` and
 `onUpdate`, each set to `restrict` or `cascade`; omission means `restrict`.
