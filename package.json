@@ -3,13 +3,14 @@
   "version": "2.2.2",
   "description": "Persist TeqFW Domain Entity Models in relational databases through portable repositories.",
   "keywords": [
-    "agent skill",
+    "teqfw",
+    "tequila-framework",
+    "modular-applications",
+    "agent-skills",
     "data-model",
     "dem",
     "esm",
-    "relational database",
-    "teqfw",
-    "tequila framework"
+    "relational database"
   ],
   "license": "Apache-2.0",
   "repository": {

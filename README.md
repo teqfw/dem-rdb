@@ -13,7 +13,7 @@ Persist TeqFW DEM models in relational databases while application code uses por
 
 ## Why use it
 
-The adapter projects entities to SQL tables and implements CRUD, list and atomic batches. The host selects the database, composes the model and manages connections.
+The adapter projects logical entities to SQL tables, so server features can use DEM repositories for CRUD, list and atomic batches. The host selects the database, composes the model and manages connections.
 
 ## Getting started
 
