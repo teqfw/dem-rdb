@@ -1,13 +1,27 @@
 {
   "name": "@teqfw/dem-rdb",
   "version": "2.2.1",
-  "description": "Relational persistence adapter for TeqFW Domain Entity Model.",
+  "description": "Persist TeqFW Domain Entity Models in relational databases through portable repositories.",
+  "keywords": [
+    "agent skill",
+    "data-model",
+    "dem",
+    "esm",
+    "relational database",
+    "teqfw",
+    "tequila framework"
+  ],
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/teqfw/dem-rdb.git"
   },
   "homepage": "https://github.com/teqfw/dem-rdb#readme",
+  "author": {
+    "name": "Alex Gusev",
+    "email": "alex@flancer64.com",
+    "url": "https://github.com/flancer64"
+  },
   "files": [
     "CHANGELOG.md",
     "LICENSE",
