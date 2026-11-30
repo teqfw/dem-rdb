@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2.2.2 - 2026-11-30
+
+- Align package documentation, local TeqFW icon, metadata, and Agent Skill discovery with the shared platform identity.
+- Preserve adapter contracts in the bundled skill and provide a complete, tested consumer example.
+- Correct guidance for the adapter-owned vector extension.
+
+
 ## 2.2.1 — 2026-11-28
 
 - Require `@teqfw/di` `^2.12.1`.
