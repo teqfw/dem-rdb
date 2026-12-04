@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2.3.0 - 2026-12-04
+
+- Support `better-sqlite3` as a SQLite Knex client alongside `sqlite3` and recommend it for new SQLite integrations.
+- Document host composition and SQLite driver setup for the current release.
+
 ## 2.2.2 - 2026-11-30
 
 - Align package documentation, local TeqFW icon, metadata, and Agent Skill discovery with the shared platform identity.

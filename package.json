@@ -1,6 +1,6 @@
 {
   "name": "@teqfw/dem-rdb",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "description": "Persist TeqFW Domain Entity Models in relational databases through portable repositories.",
   "keywords": [
     "teqfw",

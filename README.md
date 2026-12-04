@@ -20,11 +20,11 @@ The adapter projects logical entities to SQL tables, so server features can use 
 Requires Node.js 22 or newer. Install DEM, its DI peer and a Knex driver (SQLite here):
 
 ```sh
-npm install @teqfw/dem @teqfw/dem-rdb @teqfw/di sqlite3
+npm install @teqfw/dem @teqfw/dem-rdb@^2.3.0 @teqfw/di better-sqlite3
 ```
 
-Alternatively install `better-sqlite3` instead of `sqlite3` and set the Knex
-client to `better-sqlite3`. Both SQLite drivers require a single-connection pool.
+For SQLite, `better-sqlite3` is preferred. Alternatively install `sqlite3` and
+set the Knex client to `sqlite3`. Both drivers require a single-connection pool.
 The host installs its chosen driver; neither is a production dependency of DEM-RDB.
 
 Follow the complete [SQLite quick start](skills/teqfw-dem-rdb/references/getting-started.md)

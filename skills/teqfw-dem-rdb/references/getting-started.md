@@ -1,15 +1,15 @@
 # SQLite quick start
 
-Create a Node.js 22+ host and install the packages and SQLite driver:
+Create a Node.js 22+ host and install the packages and preferred SQLite driver:
 
 ```sh
 mkdir dem-example && cd dem-example
 npm init -y
-npm install @teqfw/dem @teqfw/dem-rdb @teqfw/di sqlite3
+npm install @teqfw/dem @teqfw/dem-rdb@^2.3.0 @teqfw/di better-sqlite3
 ```
 
-To use the alternative SQLite driver, install `better-sqlite3` in place of
-`sqlite3` and set `client: 'better-sqlite3'` in the example. Both clients use
+To use the alternative SQLite driver, install `sqlite3` in place of
+`better-sqlite3` and set `client: 'sqlite3'` in the example. Both clients use
 the SQLite dialect and require `pool.max` to be 1.
 
 Save this as `main.mjs`, then run `node main.mjs`. It prints `Ada`. The example
@@ -34,7 +34,7 @@ const {model} = await compiler.exec({schemas: [{
     ]}},
 }]});
 const connection = await container.get('TeqFw_Dem_RDb_Connection$');
-await connection.init({client: 'sqlite3', connection: {filename: ':memory:'},
+await connection.init({client: 'better-sqlite3', connection: {filename: ':memory:'},
     useNullAsDefault: true, pool: {min: 1, max: 1}});
 let backend;
 try {
