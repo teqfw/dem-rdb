@@ -8,6 +8,10 @@ npm init -y
 npm install @teqfw/dem @teqfw/dem-rdb @teqfw/di sqlite3
 ```
 
+To use the alternative SQLite driver, install `better-sqlite3` in place of
+`sqlite3` and set `client: 'better-sqlite3'` in the example. Both clients use
+the SQLite dialect and require `pool.max` to be 1.
+
 Save this as `main.mjs`, then run `node main.mjs`. It prints `Ada`. The example
 uses direct connection options and an in-memory database; CFG and DEM history are
 optional for this simple explicit `createSchema()` path.

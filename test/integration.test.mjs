@@ -13,7 +13,7 @@ const {schema:atomicSchema,exercise:exerciseAtomic} = await conformanceContainer
 
 
 /** @param {any} options */
-async function open({schema,map,schemas,trustedPackages=[],filename=':memory:',createSchema=true}) {
+async function open({schema,map,schemas,trustedPackages=[],filename=':memory:',createSchema=true,client='sqlite3',pool={min:1,max:1}}) {
     const c = new Container({namespaces:[
         {prefix:'TeqFw_Dem_',target:demNamespace.dirAbs,defaultExt:'.mjs'},
         {prefix:'TeqFw_Dem_RDb_',target:new URL('../src', import.meta.url).pathname,defaultExt:'.mjs'},
@@ -26,7 +26,7 @@ async function open({schema,map,schemas,trustedPackages=[],filename=':memory:',c
     const vectorHandler=await c.get('TeqFw_Dem_RDb_Type_Vector_Handler$');
     const runtime=await (await c.get('TeqFw_Dem_Repository_Runtime$')).bind({model,registry,handlers:[vectorHandler]});
     const connection = await c.get('TeqFw_Dem_RDb_Connection$');
-    await connection.init({client:'sqlite3',connection:{filename},useNullAsDefault:true,pool:{min:1,max:1}});
+    await connection.init({client,connection:{filename},useNullAsDefault:true,pool});
     const db = connection.getClient();
     const adapter = await c.get('TeqFw_Dem_RDb_Adapter$');
     const provider = await adapter.open({model,connection,runtime});
@@ -35,7 +35,7 @@ async function open({schema,map,schemas,trustedPackages=[],filename=':memory:',c
 }
 register({test,assert,open});
 
-test('SQLite initializes and reopens the same model with ordinary DEM history tables',async()=>{
+for (const client of ['sqlite3','better-sqlite3']) test(`${client} initializes and reopens the same model with ordinary DEM history tables`,async()=>{
     const directory=await mkdtemp(join(tmpdir(),'dem-rdb-history-'));
     const filename=join(directory,'history.sqlite');
     const infrastructure = await acquireDemSchema(conformanceContainer);
@@ -43,7 +43,7 @@ test('SQLite initializes and reopens the same model with ordinary DEM history ta
         {packageName:'@example/app',filename:'etc/dem-schema.json',document:{$format:2,$namespace:'/app/',item:{attributes:[{name:'id',type:{name:'identity'},generation:true},{name:'name',type:{name:'text'}}]}}},
         infrastructure,
     ];
-    const first=await open({schemas,trustedPackages:['@teqfw/dem'],filename,createSchema:false});
+    const first=await open({schemas,trustedPackages:['@teqfw/dem'],filename,createSchema:false,client});
     let second;
     try {
         await assert.rejects(()=>first.provider.get({path:'/app/item'}),{name:'DemRepositoryError',code:'UNSUPPORTED'});
@@ -64,7 +64,7 @@ test('SQLite initializes and reopens the same model with ordinary DEM history ta
         assert.deepEqual((await first.provider.execute({operations:[{path:'/app/item',method:'list',params:{selection:{}}}]})).results[0],{records:[saved]});
     } finally { await first.provider.close(); await first.close(); }
 
-    second=await open({schemas,trustedPackages:['@teqfw/dem'],filename,createSchema:false});
+    second=await open({schemas,trustedPackages:['@teqfw/dem'],filename,createSchema:false,client});
     try {
         const reopened=await second.provider.initialize({scope:'test-scope',compilation:second.compilation});
         assert.equal(reopened.created,false);
@@ -444,7 +444,7 @@ test('SQLite rejects stored constraints with altered semantics', async () => {
     } finally { await env.close(); }
 });
 
-test('SQLite vectors use JSON TEXT and preserve input numeric precision after reopening',async t=>{
+for (const client of ['sqlite3','better-sqlite3']) test(`${client} vectors use JSON TEXT and preserve input numeric precision after reopening`,async t=>{
     const schema={$format:2,$namespace:'/app/',item:{attributes:[
         {name:'id',type:{name:'integer'}},
         {name:'embedding',type:{name:'teqfw.dem_rdb.vector',params:{dimensions:2}},nullable:true},
@@ -454,7 +454,7 @@ test('SQLite vectors use JSON TEXT and preserve input numeric precision after re
     const filename=join(directory,'vectors.sqlite');
     const infrastructure=await acquireDemSchema(conformanceContainer);
     const schemas=[{packageName:'@example/app',filename:'etc/dem-schema.json',document:schema},infrastructure];
-    const options={schemas,trustedPackages:['@teqfw/dem'],filename,createSchema:false};
+    const options={schemas,trustedPackages:['@teqfw/dem'],filename,createSchema:false,client};
     const scope='sqlite-vector';
     const env=await open(options);
     const updated=[0.2,2.345678901234567];
@@ -535,9 +535,19 @@ test('enum alternatives are enforced by named SQL checks including direct writes
     } finally {await env.close();}
 });
 
-test('all core DEM values round-trip with exact selection semantics',async()=>{
-    const env=await open({schema:valueSchema,map:valueMap});
+for (const client of ['sqlite3','better-sqlite3']) test(`${client} core DEM values round-trip with exact selection semantics`,async()=>{
+    const env=await open({schema:valueSchema,map:valueMap,client});
     try { await exercise({provider:env.provider,assert}); } finally { await env.close(); }
+});
+
+for (const client of ['sqlite3','better-sqlite3']) test(`${client} requires a single connection`,async()=>{
+    const env=await open({schema:valueSchema,map:valueMap,client});
+    const c=new Container({namespaces:[{prefix:'TeqFw_Dem_RDb_',target:new URL('../src',import.meta.url).pathname,defaultExt:'.mjs'}]});
+    const connection=await c.get('TeqFw_Dem_RDb_Connection$');
+    try {
+        await connection.init({client,connection:{filename:':memory:'},useNullAsDefault:true,pool:{min:1,max:2}});
+        await assert.rejects(env.adapter.open({model:env.model,connection,runtime:env.runtime}),{code:'UNSUPPORTED'});
+    } finally { await connection.disconnect(); await env.close(); }
 });
 
 

@@ -23,6 +23,10 @@ Requires Node.js 22 or newer. Install DEM, its DI peer and a Knex driver (SQLite
 npm install @teqfw/dem @teqfw/dem-rdb @teqfw/di sqlite3
 ```
 
+Alternatively install `better-sqlite3` instead of `sqlite3` and set the Knex
+client to `better-sqlite3`. Both SQLite drivers require a single-connection pool.
+The host installs its chosen driver; neither is a production dependency of DEM-RDB.
+
 Follow the complete [SQLite quick start](skills/teqfw-dem-rdb/references/getting-started.md)
 to compose the Container, compile a model, create a table and read back a record.
 It prints `Ada`. The skill also covers CFG and history-managed storage.
