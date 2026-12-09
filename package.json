@@ -3,26 +3,33 @@
   "version": "2.3.0",
   "description": "Persist TeqFW Domain Entity Models in relational databases through portable repositories.",
   "keywords": [
-    "teqfw",
-    "tequila-framework",
-    "modular-applications",
     "agent-skills",
     "data-model",
     "dem",
     "esm",
-    "relational database"
+    "modular-applications",
+    "relational database",
+    "teqfw",
+    "tequila-framework"
   ],
-  "license": "Apache-2.0",
+  "homepage": "https://github.com/teqfw/dem-rdb#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/teqfw/dem-rdb.git"
   },
-  "homepage": "https://github.com/teqfw/dem-rdb#readme",
+  "license": "Apache-2.0",
   "author": {
-    "name": "Alex Gusev",
     "email": "alex@flancer64.com",
+    "name": "Alex Gusev",
     "url": "https://wiredgeese.com/"
   },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./types.d.ts"
+    }
+  },
+  "types": "types.d.ts",
   "files": [
     "CHANGELOG.md",
     "LICENSE",
@@ -31,13 +38,6 @@
     "src/",
     "types.d.ts"
   ],
-  "type": "module",
-  "exports": {
-    ".": {
-      "types": "./types.d.ts"
-    }
-  },
-  "types": "types.d.ts",
   "scripts": {
     "test": "find test/unit test/integration.test.mjs -name '*.test.mjs' -print0 | xargs -0 node --test",
     "test:mariadb": "node --test test/optin/Mariadb.test.mjs",
